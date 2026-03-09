@@ -1,0 +1,45 @@
+# Dependências
+node_modules/
+package-lock.json
+yarn.lock
+
+# Variáveis de ambiente (contém credenciais sensíveis)
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+
+# Compilados/Builds
+dist/
+build/
+out/
+
+# Testes
+coverage/
+.nyc_output/
+
+# Temporários
+*.tmp
+.cache/
+
+# Especificação do Jitterbit para API
+especificacao.md

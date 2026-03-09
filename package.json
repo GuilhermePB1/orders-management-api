@@ -1,0 +1,33 @@
+{
+  "name": "orders-management-api",
+  "version": "1.0.0",
+  "description": "API REST para gerenciamento de pedidos desenvolvida em Node.js com Express e Sequelize. Projeto desenvolvido conforme especificações de vaga de estágio.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "keywords": [
+    "api",
+    "rest",
+    "orders",
+    "pedidos",
+    "express",
+    "sequelize",
+    "mysql"
+  ],
+  "author": "Guilherme Porto Barbieri",
+  "license": "MIT",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "joi": "^18.0.2",
+    "mysql2": "^3.19.1",
+    "sequelize": "^6.37.8"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
