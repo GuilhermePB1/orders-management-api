@@ -268,7 +268,9 @@ Este projeto foi desenvolvido para fins educacionais e de avaliação técnica.
 
 ## 👨‍💻 Autor
 
-Desenvolvido como parte do processo seletivo para vaga de estágio.
+**Guilherme Porto Barbieri**
+
+Desenvolvido como parte do processo seletivo para vaga de estágio na Jitterbit.
 
 ---
 
