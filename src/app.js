@@ -3,10 +3,21 @@ const config = require('./config/env.js');
 const bodyParser = require('body-parser');
 const cors = require('cors');
 
-const UserRoutes = require('./routes/route.js');
+const authRoutes = require('./routes/authRoutes.js');
 
 // Import models and associations
 require('./models/associations');
+
+// Sync database
+const { sequelize } = require('./config/database');
+(async () => {
+  try {
+    await sequelize.sync({ force: false });
+    console.log('Database synced successfully.');
+  } catch (error) {
+    console.error('Error syncing database:', error);
+  }
+})();
 
 const app = express();
 
@@ -17,12 +28,26 @@ app.use(bodyParser.json());
 
 app.get('/', (req, res) => {
     res.send({
-        message: 'API is running',
-        environment: config.environment
+        message: 'Orders Management API - Autenticada com JWT',
+        environment: config.environment,
+        endpoints: {
+            auth: {
+                login: 'POST /auth/login',
+                register: 'POST /auth/register (opcional)'
+            },
+            orders: {
+                create: 'POST /auth/order',
+                list: 'GET /auth/order/list',
+                get: 'GET /auth/order/:id',
+                update: 'PUT /auth/order/:id',
+                delete: 'DELETE /auth/order/:id'
+            }
+        }
     });
 });
 
-app.use('/', UserRoutes);
+// Rotas autenticadas
+app.use('/auth', authRoutes);
 
 // Middleware para métodos não permitidos
 app.use((req, res) => {

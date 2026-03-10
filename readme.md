@@ -73,7 +73,14 @@ Sistema completo para gestão de pedidos com relacionamento de itens, validaçã
    MYSQL_PASSWORD=sua_senha
    ```
 
-4. **Execute a aplicação:**
+4. **Crie um usuário de teste (opcional):**
+   ```bash
+   curl -X POST http://localhost:3000/auth/register \
+     -H "Content-Type: application/json" \
+     -d '{"username": "teste", "password": "123456"}'
+   ```
+
+5. **Execute a aplicação:**
    ```bash
    npm start
    ```
@@ -104,9 +111,123 @@ cp .env.example .env
 | `MYSQL_DATABASE` | Nome do banco de dados | `jitterbitpedidos` |
 | `MYSQL_USER` | Usuário do MySQL | `root` |
 | `MYSQL_PASSWORD` | Senha do MySQL | - |
+| `JWT_SECRET` | Chave secreta para JWT | - |
 
 > **⚠️ Importante:** O arquivo `.env` contém credenciais sensíveis e nunca deve ser commitado no repositório. Está configurado no `.gitignore` para proteção.
+## 🔐 Autenticação JWT
 
+A API utiliza autenticação baseada em **JSON Web Tokens (JWT)** para proteger os endpoints. Todos os endpoints de pedidos requerem autenticação.
+
+### Como funciona:
+
+1. **Faça login** para obter um token JWT
+2. **Envie o token** no header `Authorization` de todas as requisições
+3. **Token expira** em 24 horas - faça login novamente
+
+### Endpoints de Autenticação
+
+#### Registrar Usuário (Opcional - para testes)
+```http
+POST /auth/register
+Content-Type: application/json
+
+{
+  "username": "usuario_teste",
+  "password": "senha_segura"
+}
+```
+
+#### Fazer Login
+```http
+POST /auth/login
+Content-Type: application/json
+
+{
+  "username": "usuario_teste",
+  "password": "senha_segura"
+}
+```
+
+**Resposta de Login:**
+```json
+{
+  "message": "Login realizado com sucesso",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "username": "usuario_teste"
+  }
+}
+```
+
+### Usando o Token JWT
+
+Para acessar endpoints protegidos, inclua o token no header:
+
+```bash
+curl -X GET http://localhost:3000/auth/order/list \
+  -H "Authorization: Bearer SEU_TOKEN_JWT_AQUI"
+```
+
+### Endpoints Protegidos
+
+Todos os endpoints de pedidos agora estão em `/auth/` e requerem autenticação:
+
+#### Criar Pedido
+```http
+POST /auth/order
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "numeroPedido": "v10089015vdb-01",
+  "valorTotal": 10000,
+  "dataCriacao": "2023-07-19T12:24:11.5299601+00:00",
+  "items": [
+    {
+      "idItem": "2434",
+      "quantidadeItem": 1,
+      "valorItem": 1000
+    }
+  ]
+}
+```
+
+#### Listar Todos os Pedidos
+```http
+GET /auth/order/list
+Authorization: Bearer {token}
+```
+
+#### Obter Pedido Específico
+```http
+GET /auth/order/{numeroPedido}
+Authorization: Bearer {token}
+```
+
+#### Atualizar Pedido
+```http
+PUT /auth/order/{numeroPedido}
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "valorTotal": 15000
+}
+```
+
+#### Deletar Pedido
+```http
+DELETE /auth/order/{numeroPedido}
+Authorization: Bearer {token}
+```
+
+### Códigos de Status de Autenticação
+
+- `200` - Login bem-sucedido
+- `201` - Usuário criado
+- `401` - Token não fornecido/inválido/expirado
+- `409` - Usuário já existe (registro)
 ## �📚 Documentação da API
 
 ### Endpoints
@@ -234,24 +355,47 @@ A API inclui validação completa dos dados de entrada:
 
 ## 🧪 Testando a API
 
-### Exemplo com cURL
-
+### 1. Criar Usuário de Teste
 ```bash
-# Criar pedido
-curl -X POST http://localhost:3000/order \
+curl -X POST http://localhost:3000/auth/register \
   -H "Content-Type: application/json" \
+  -d '{"username": "teste", "password": "123456"}'
+```
+
+### 2. Fazer Login
+```bash
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "teste", "password": "123456"}'
+```
+
+**Copie o token da resposta para usar nos próximos comandos.**
+
+### 3. Testar Endpoints Protegidos
+
+#### Criar Pedido
+```bash
+curl -X POST http://localhost:3000/auth/order \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer SEU_TOKEN_AQUI" \
   -d '{
     "numeroPedido": "v10089015vdb-01",
     "valorTotal": 10000,
     "dataCriacao": "2023-07-19T12:24:11.5299601+00:00",
     "items": [{"idItem": "2434", "quantidadeItem": 1, "valorItem": 1000}]
   }'
+```
 
-# Listar pedidos
-curl -X GET http://localhost:3000/order/list
+#### Listar Pedidos
+```bash
+curl -X GET http://localhost:3000/auth/order/list \
+  -H "Authorization: Bearer SEU_TOKEN_AQUI"
+```
 
-# Obter pedido específico
-curl -X GET http://localhost:3000/order/v10089015vdb-01
+#### Obter Pedido Específico
+```bash
+curl -X GET http://localhost:3000/auth/order/v10089015vdb-01 \
+  -H "Authorization: Bearer SEU_TOKEN_AQUI"
 ```
 
 ## 🤝 Como Contribuir
